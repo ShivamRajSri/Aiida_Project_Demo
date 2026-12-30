@@ -57,7 +57,7 @@ The tool layer is designed to support structured operations such as:
 - Scientific node and provenance queries.
 - Retrieval of calculation outputs and error information.
 
-The current demonstration also includes a mock AiiDA environment for testing tool interactions without requiring a live AiiDA installation.
+The current demonstration uses sample data from a mock AiiDA environment for testing tool interactions without requiring a live AiiDA installation.
 
 ## Technology Stack
 
@@ -71,37 +71,21 @@ The current demonstration also includes a mock AiiDA environment for testing too
 | Tool Integration | Model Context Protocol (MCP), FastMCP |
 | Validation | Pydantic |
 | Scientific Computing | AiiDA, NumPy, Pandas |
-| Interface | Rich CLI |
+| Interface | FastAPI web chat, Rich CLI |
 
 ## Project Structure
 
 ```text
 Aiida_Project_Demo/
-│
-├── agents/
-│   ├── orchestrator.py
-│   ├── general_agent.py
-│   ├── analysis_agent.py
-│   ├── diagnostic_agent.py
-│   └── workflow_agent.py
-│
-├── config/
-│   └── prompts/
-│       └── general_agent.txt
-│
-├── llm/
-│   └──
-│
-├── rag/
-│   └──
-│
-├── tools/
-│   ├── mcp_server.py
-│   └── mock_aiida.py
-│
-├── main.py
-├── requirements.txt
-└── README.md
+├── api/          FastAPI server: streams answers, stores conversations, confirms submissions
+├── frontend/     Chat page (HTML, CSS and JavaScript, no build step)
+├── agents/       Orchestrator and the four specialized agents
+├── llm/          Ollama client
+├── rag/          Knowledge base, exit codes, hybrid search
+├── tools/        Tool registry and the mock AiiDA environment
+├── config/       Settings and prompts
+├── tests/
+└── main.py       Terminal version
 ```
 
 ## Getting Started
@@ -147,21 +131,45 @@ pip install -r requirements.txt
 
 ### 4. Configure Ollama
 
-Install Ollama and download a compatible model according to the model configuration used by the project.
-
 ```bash
-ollama pull llama3.1
+ollama pull mistral
+ollama serve
 ```
 
-Make sure the Ollama service is running before starting the assistant.
+Without Ollama, documentation questions return the closest passages instead of a written answer.
+Everything else still works.
 
-### 5. Run the Assistant
+### 5. Download the Official Documentation (once)
 
 ```bash
-python main.py
+python -m rag.fetch_docs
 ```
 
-The assistant starts an interactive terminal interface where users can submit natural language queries.
+### 6. Run the Assistant
+
+```bash
+python -m api.server
+```
+
+Open http://127.0.0.1:8000. The first start builds the search index, which takes one to two minutes.
+Do not open `frontend/index.html` directly: the page needs the FastAPI server.
+
+For the terminal version, run `python main.py`.
+
+### Settings (environment variables)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AIIDA_LLM_MODEL` | `mistral` | Any Ollama model. A smaller one is faster on a CPU |
+| `AIIDA_LLM_NUM_GPU` | unset | `0` forces the CPU |
+| `AIIDA_OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama address |
+| `AIIDA_DATA_DIR` | `data` | Search index and conversations |
+
+### Tests
+
+```bash
+python -m pytest
+```
 
 ## Example Use Cases
 
