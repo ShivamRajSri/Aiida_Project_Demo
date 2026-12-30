@@ -2,5 +2,9 @@ ollama
 chromadb
 sentence-transformers
 mcp
+fastapi
+uvicorn
+httpx
 rich
 pyyaml
+pytest

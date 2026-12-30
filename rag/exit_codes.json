@@ -1,0 +1,464 @@
+[
+  {
+    "process": "CalcJob",
+    "code": 100,
+    "label": "ERROR_NO_RETRIEVED_FOLDER",
+    "message": "The process did not have the required `retrieved` output.",
+    "fix": "The files were never retrieved. Read `verdi process report <PK>` for transport or scheduler errors, check the computer with `verdi computer test <COMPUTER>`, then resubmit."
+  },
+  {
+    "process": "CalcJob",
+    "code": 110,
+    "label": "ERROR_SCHEDULER_OUT_OF_MEMORY",
+    "message": "The job ran out of memory.",
+    "fix": "Request more memory or more nodes. For pw.x you can also reduce memory per process with fewer k-point pools (`-nk`), or set `CONTROL.disk_io` and `ELECTRONS.diago_david_ndim = 2`."
+  },
+  {
+    "process": "CalcJob",
+    "code": 120,
+    "label": "ERROR_SCHEDULER_OUT_OF_WALLTIME",
+    "message": "The job ran out of walltime.",
+    "fix": "Increase `metadata.options.max_wallclock_seconds`, or use more resources. For pw.x set `CONTROL.max_seconds` below the walltime so that it stops cleanly and can restart."
+  },
+  {
+    "process": "CalcJob",
+    "code": 131,
+    "label": "ERROR_SCHEDULER_INVALID_ACCOUNT",
+    "message": "The specified account is invalid.",
+    "fix": "Set a valid project account in `metadata.options.account`, and check that you may use the chosen queue."
+  },
+  {
+    "process": "CalcJob",
+    "code": 140,
+    "label": "ERROR_SCHEDULER_NODE_FAILURE",
+    "message": "The node running the job failed.",
+    "fix": "A hardware or node problem on the cluster. Resubmit; if it repeats, report it to the cluster support."
+  },
+  {
+    "process": "CalcJob",
+    "code": 150,
+    "label": "STOPPED_BY_MONITOR",
+    "message": "{message}",
+    "fix": "A monitor stopped the job on purpose. The exit message says which condition it met."
+  },
+  {
+    "process": "CalcJob",
+    "code": 160,
+    "label": "ERROR_STASHING_FAILED",
+    "message": "{message}",
+    "fix": "The job ran, but its files could not be stashed. Check the path and permissions in `metadata.options.stash`."
+  },
+  {
+    "process": "Process",
+    "code": 1,
+    "label": "ERROR_UNSPECIFIED",
+    "message": "The process has failed with an unspecified error.",
+    "fix": "Unspecified error. Read `verdi process report <PK>` for the reason."
+  },
+  {
+    "process": "Process",
+    "code": 2,
+    "label": "ERROR_LEGACY_FAILURE",
+    "message": "The process failed with legacy failure mode.",
+    "fix": "A low-level error. Read `verdi process report <PK>` for the reason."
+  },
+  {
+    "process": "Process",
+    "code": 10,
+    "label": "ERROR_INVALID_OUTPUT",
+    "message": "The process returned an invalid output.",
+    "fix": "One of the outputs has the wrong type or fails validation. Fix the output attached in the process, or its `spec.output` definition."
+  },
+  {
+    "process": "Process",
+    "code": 11,
+    "label": "ERROR_MISSING_OUTPUT",
+    "message": "The process did not register a required output.",
+    "fix": "The process finished without attaching a required output. Read `verdi process report <PK>`, then check the parser or the workflow step that should attach it."
+  },
+  {
+    "process": "BaseRestartWorkChain",
+    "code": 301,
+    "label": "ERROR_SUB_PROCESS_EXCEPTED",
+    "message": "The sub process excepted.",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "BaseRestartWorkChain",
+    "code": 401,
+    "label": "ERROR_MAXIMUM_ITERATIONS_EXCEEDED",
+    "message": "The maximum number of iterations was exceeded.",
+    "fix": "The workchain restarted as many times as `max_iterations` allows. Read `verdi process report <PK>` to see what each attempt changed. Fix the recurring error, or raise `max_iterations` if it was making progress."
+  },
+  {
+    "process": "BaseRestartWorkChain",
+    "code": 402,
+    "label": "ERROR_UNHANDLED_FAILURE",
+    "message": "The process failed with an unhandled failure.",
+    "fix": "The same unhandled failure happened twice in a row. Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause. You can also add a process handler for it."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 302,
+    "label": "ERROR_OUTPUT_STDOUT_MISSING",
+    "message": "The retrieved folder did not contain the required stdout output file.",
+    "fix": "pw.x probably never started. Check the executable path and `prepend_text` (modules) of the code with `verdi code show <CODE>`, and read the scheduler error with `verdi process report <PK>`."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 310,
+    "label": "ERROR_OUTPUT_STDOUT_READ",
+    "message": "An exception was raised while reading the `stdout` file: {exception}",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 311,
+    "label": "ERROR_OUTPUT_STDOUT_PARSE",
+    "message": "An exception was raised while parsing the `stdout` file: {exception}",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 312,
+    "label": "ERROR_OUTPUT_STDOUT_INCOMPLETE",
+    "message": "The stdout output file was incomplete probably because the calculation got interrupted.",
+    "fix": "The job was cut off: walltime, memory, or a crash. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Increase the walltime or memory, then restart."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 400,
+    "label": "ERROR_OUT_OF_WALLTIME",
+    "message": "The calculation stopped prematurely because it ran out of walltime.",
+    "fix": "pw.x stopped cleanly, so do a full restart from the remote folder. PwBaseWorkChain does this automatically. Increase `max_wallclock_seconds` to avoid it."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 301,
+    "label": "ERROR_NO_RETRIEVED_TEMPORARY_FOLDER",
+    "message": "The retrieved temporary folder could not be accessed.",
+    "fix": "The temporary retrieved files were gone when parsing started. Rerun the calculation."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 303,
+    "label": "ERROR_OUTPUT_XML_MISSING",
+    "message": "The retrieved folder did not contain the required XML file.",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 304,
+    "label": "ERROR_OUTPUT_XML_MULTIPLE",
+    "message": "The retrieved folder contained multiple XML files.",
+    "fix": "Start from a clean working directory. Leftover output of another run was retrieved."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 305,
+    "label": "ERROR_OUTPUT_FILES",
+    "message": "Both the stdout and XML output files could not be read or parsed.",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 320,
+    "label": "ERROR_OUTPUT_XML_READ",
+    "message": "The XML output file could not be read.",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 321,
+    "label": "ERROR_OUTPUT_XML_PARSE",
+    "message": "The XML output file could not be parsed.",
+    "fix": "The run probably stopped before pw.x finished writing. Check the end of the output with `verdi calcjob outputcat <PK>` and the scheduler messages with `verdi process report <PK>`. Fix the underlying crash and rerun."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 322,
+    "label": "ERROR_OUTPUT_XML_FORMAT",
+    "message": "The XML output file has an unsupported format.",
+    "fix": "The plugin does not support this Quantum ESPRESSO version's XML format. Upgrade `aiida-quantumespresso` or use a supported QE version."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 340,
+    "label": "ERROR_OUT_OF_WALLTIME_INTERRUPTED",
+    "message": "The calculation stopped prematurely because it ran out of walltime but the job was killed by the scheduler before the files were safely written to disk for a potential restart.",
+    "fix": "Increase `max_wallclock_seconds` and set `CONTROL.max_seconds` to about 95% of it, so pw.x stops cleanly. The files are not safe to restart from, so start again from scratch."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 350,
+    "label": "ERROR_UNEXPECTED_PARSER_EXCEPTION",
+    "message": "The parser raised an unexpected exception: {exception}",
+    "fix": "The parser itself failed. Read the exception in `verdi process report <PK>`. If the output looks fine, report it to the aiida-quantumespresso issue tracker."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 360,
+    "label": "ERROR_G_PAR",
+    "message": "The code failed in finding a valid reciprocal lattice vector.",
+    "fix": "Usually a problem with the cell or the k-point direction. Check the lattice vectors and the magnitude of the cell."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 410,
+    "label": "ERROR_ELECTRONIC_CONVERGENCE_NOT_REACHED",
+    "message": "The electronic minimization cycle did not reach self-consistency.",
+    "fix": "Reduce `ELECTRONS.mixing_beta` (for example from 0.7 to 0.3) and restart; PwBaseWorkChain does this automatically, by a factor of 0.8 each time. If the accuracy was still improving, raise `electron_maxstep`. For metals add smearing (`occupations='smearing'`, `degauss` about 0.01-0.02 Ry) and a denser k-point mesh. For slabs or large cells try `mixing_mode='local-TF'`. For magnetic systems check the starting magnetization. Raising `ecutwfc` helps only if the cutoff is too low for the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 461,
+    "label": "ERROR_DEXX_IS_NEGATIVE",
+    "message": "The code failed with negative dexx in the exchange calculation.",
+    "fix": "Seen with hybrid functionals. Use a tighter `conv_thr`, and check the `nqx1/nqx2/nqx3` grid and `ecutfock`."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 462,
+    "label": "ERROR_COMPUTING_CHOLESKY",
+    "message": "The code failed during the cholesky factorization.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 463,
+    "label": "ERROR_DIAGONALIZATION_TOO_MANY_BANDS_NOT_CONVERGED",
+    "message": "Too many bands failed to converge during the diagonalization.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 464,
+    "label": "ERROR_S_MATRIX_NOT_POSITIVE_DEFINITE",
+    "message": "The S matrix was found to be not positive definite.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 465,
+    "label": "ERROR_ZHEGVD_FAILED",
+    "message": "The `zhegvd` failed in the PPCG diagonalization.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 466,
+    "label": "ERROR_QR_FAILED",
+    "message": "The `[Q, R] = qr(X, 0)` failed in the PPCG diagonalization.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 467,
+    "label": "ERROR_EIGENVECTOR_CONVERGENCE",
+    "message": "The eigenvector failed to converge.",
+    "fix": "Try another algorithm with `ELECTRONS.diagonalization` (`david`, `paro`, `cg`; `cg` is slowest but most robust). PwBaseWorkChain switches algorithm automatically. If all of them fail, check the structure for overlapping atoms and check the pseudopotentials."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 468,
+    "label": "ERROR_BROYDEN_FACTORIZATION",
+    "message": "The factorization in the Broyden routine failed.",
+    "fix": "Reduce `ELECTRONS.mixing_beta` or `mixing_ndim`. PwBaseWorkChain first tries another diagonalization algorithm."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 481,
+    "label": "ERROR_NPOOLS_TOO_HIGH",
+    "message": "The k-point parallelization \"npools\" is too high, some nodes have no k-points.",
+    "fix": "Use fewer k-point pools (`-nk` in the `settings.CMDLINE` input) than there are k-points."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 500,
+    "label": "ERROR_IONIC_CONVERGENCE_NOT_REACHED",
+    "message": "The ionic minimization cycle did not converge for the given thresholds.",
+    "fix": "Restart from the last output structure. PwBaseWorkChain does this automatically. If it keeps happening, increase `CONTROL.nstep`, or loosen `forc_conv_thr` and `etot_conv_thr` if they are tighter than you need."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 501,
+    "label": "ERROR_IONIC_CONVERGENCE_REACHED_EXCEPT_IN_FINAL_SCF",
+    "message": "The ionic minimization cycle converged but the thresholds are exceeded in the final SCF.",
+    "fix": "The structure is usually good enough: the thresholds are exceeded only because the final SCF uses a new plane-wave basis for the relaxed cell. Run another vc-relax from the output structure, or raise `ecutwfc` to reduce the Pulay stress."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 502,
+    "label": "ERROR_IONIC_CYCLE_EXCEEDED_NSTEP",
+    "message": "The ionic minimization cycle did not converge after the maximum number of steps.",
+    "fix": "Restart from the last output structure. PwBaseWorkChain does this automatically. If it keeps happening, increase `CONTROL.nstep`, or loosen `forc_conv_thr` and `etot_conv_thr` if they are tighter than you need."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 503,
+    "label": "ERROR_IONIC_INTERRUPTED_PARTIAL_TRAJECTORY",
+    "message": "The ionic minimization cycle did not finish because the calculation was interrupted but a partial trajectory and output structure was successfully parsed which can be used for a restart.",
+    "fix": "Often a transient interruption. Restart from scratch with the last output structure. PwBaseWorkChain does this automatically."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 510,
+    "label": "ERROR_IONIC_CYCLE_ELECTRONIC_CONVERGENCE_NOT_REACHED",
+    "message": "The electronic minimization cycle failed during an ionic minimization cycle.",
+    "fix": "Restart from the last output structure with a lower `ELECTRONS.mixing_beta`. PwBaseWorkChain does this automatically."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 511,
+    "label": "ERROR_IONIC_CONVERGENCE_REACHED_FINAL_SCF_FAILED",
+    "message": "The ionic minimization cycle converged, but electronic convergence was not reached in the final SCF.",
+    "fix": "Restart from the last output structure with a lower `ELECTRONS.mixing_beta`. PwBaseWorkChain does this automatically."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 520,
+    "label": "ERROR_IONIC_CYCLE_BFGS_HISTORY_FAILURE",
+    "message": "The ionic minimization cycle terminated prematurely because of two consecutive failures in the BFGS algorithm.",
+    "fix": "The structure is close to a minimum or stuck in a shallow one. Lower `IONS.trust_radius_min`, or switch to `ion_dynamics='damp'` (with `cell_dynamics='damp-w'` for vc-relax). Noisy forces also cause this, so try a tighter `conv_thr`."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 521,
+    "label": "ERROR_IONIC_CYCLE_BFGS_HISTORY_AND_FINAL_SCF_FAILURE",
+    "message": "The ionic minimization cycle terminated prematurely because of two consecutive failures in the BFGS algorithm and electronic convergence failed in the final SCF.",
+    "fix": "As for exit code 520: lower `IONS.trust_radius_min` or use `ion_dynamics='damp'`. Also reduce `mixing_beta` for the SCF part."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 531,
+    "label": "ERROR_CHARGE_IS_WRONG",
+    "message": "The difference between the total charge and the number of electrons exceeds the threshold. Smearing might be required, check the output file for details.",
+    "fix": "The system is probably metallic. Use `occupations='smearing'` with a small `degauss`, and check `nbnd` and the total charge."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 541,
+    "label": "ERROR_SYMMETRY_NON_ORTHOGONAL_OPERATION",
+    "message": "The variable cell optimization broke the symmetry of the k-points.",
+    "fix": "Restart from the last output structure so that the symmetries are recomputed, or set `SYSTEM.nosym = True`."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 542,
+    "label": "ERROR_RADIAL_FFT_SIGNIFICANT_VOLUME_CONTRACTION",
+    "message": "The cell relaxation caused a significant volume contraction and there is not enough space allocated for radial FFT.",
+    "fix": "Restart from the last output structure with a larger `CELL.cell_factor`. PwBaseWorkChain doubles it automatically. A large volume change also means the starting structure was far from equilibrium."
+  },
+  {
+    "process": "PwCalculation",
+    "code": 710,
+    "label": "WARNING_ELECTRONIC_CONVERGENCE_NOT_REACHED",
+    "message": "The electronic minimization cycle did not reach self-consistency, but `scf_must_converge` is `False` and/or `electron_maxstep` is 0.",
+    "fix": "Not a failure: you allowed the run to end unconverged (`scf_must_converge = False` or `electron_maxstep = 0`). Do not trust the total energy."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 201,
+    "label": "ERROR_INVALID_INPUT_PSEUDO_POTENTIALS",
+    "message": "The explicit `pseudos` or `pseudo_family` could not be used to get the necessary pseudos.",
+    "fix": "Install the family with `aiida-pseudo install sssp`, check it with `aiida-pseudo list`, and make sure it contains every element in the structure."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 202,
+    "label": "ERROR_INVALID_INPUT_KPOINTS",
+    "message": "Neither the `kpoints` nor the `kpoints_distance` input was specified.",
+    "fix": "Give either `kpoints` (a KpointsData mesh) or `kpoints_distance`."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 300,
+    "label": "ERROR_UNRECOVERABLE_FAILURE",
+    "message": "[deprecated] The calculation failed with an unidentified unrecoverable error.",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 310,
+    "label": "ERROR_KNOWN_UNRECOVERABLE_FAILURE",
+    "message": "The calculation failed with a known unrecoverable error.",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 320,
+    "label": "ERROR_INITIALIZATION_CALCULATION_FAILED",
+    "message": "The initialization calculation failed.",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 501,
+    "label": "ERROR_IONIC_CONVERGENCE_REACHED_EXCEPT_IN_FINAL_SCF",
+    "message": "Then ionic minimization cycle converged but the thresholds are exceeded in the final SCF.",
+    "fix": "The structure is usually good enough. PwRelaxWorkChain accepts it and runs another iteration."
+  },
+  {
+    "process": "PwBaseWorkChain",
+    "code": 710,
+    "label": "WARNING_ELECTRONIC_CONVERGENCE_NOT_REACHED",
+    "message": "The electronic minimization cycle did not reach self-consistency, but `scf_must_converge` is `False` and/or `electron_maxstep` is 0.",
+    "fix": "Not a failure: the inputs allow the run to end unconverged."
+  },
+  {
+    "process": "PwRelaxWorkChain",
+    "code": 400,
+    "label": "ERROR_MAX_ITERATIONS_EXCEEDED",
+    "message": "The maximum number of meta convergence iterations was exceeded.",
+    "fix": "The volume was still changing between iterations. Raise `max_meta_convergence_iterations`, loosen `volume_convergence`, or restart from the last structure with a higher `ecutwfc`."
+  },
+  {
+    "process": "PwRelaxWorkChain",
+    "code": 401,
+    "label": "ERROR_SUB_PROCESS_FAILED_RELAX",
+    "message": "the relax `PwBaseWorkChain` sub process failed",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwRelaxWorkChain",
+    "code": 403,
+    "label": "ERROR_SUB_PROCESS_FAILED_INIT_RELAX",
+    "message": "the initial relaxation `PwBaseWorkChain` sub process failed",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBandsWorkChain",
+    "code": 201,
+    "label": "ERROR_INVALID_INPUT_NUMBER_OF_BANDS",
+    "message": "Cannot specify both `nbands_factor` and `bands.pw.parameters.SYSTEM.nbnd`.",
+    "fix": "Give only one of `nbands_factor` and `bands.pw.parameters.SYSTEM.nbnd`."
+  },
+  {
+    "process": "PwBandsWorkChain",
+    "code": 202,
+    "label": "ERROR_INVALID_INPUT_KPOINTS",
+    "message": "Cannot specify both `bands_kpoints` and `bands_kpoints_distance`.",
+    "fix": "Give only one of `bands_kpoints` and `bands_kpoints_distance`."
+  },
+  {
+    "process": "PwBandsWorkChain",
+    "code": 401,
+    "label": "ERROR_SUB_PROCESS_FAILED_RELAX",
+    "message": "[deprecated] The PwRelaxWorkChain sub process failed",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBandsWorkChain",
+    "code": 402,
+    "label": "ERROR_SUB_PROCESS_FAILED_SCF",
+    "message": "The scf PwBasexWorkChain sub process failed",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  },
+  {
+    "process": "PwBandsWorkChain",
+    "code": 403,
+    "label": "ERROR_SUB_PROCESS_FAILED_BANDS",
+    "message": "The bands PwBasexWorkChain sub process failed",
+    "fix": "Find the failed child with `verdi process status <PK>`, then diagnose that child: its exit code is the real cause."
+  }
+]

@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 .mypy_cache
 ._init_.py
+data/
+rag/official_docs/
+.pytest_cache/
